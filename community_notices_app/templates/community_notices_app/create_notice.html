@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create your notice</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+</head>
+<body>
+    <h1 style="text-align: center;">Create your notice</h1>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ notice_form.as_p }}
+        <button type="submit" style="display: block; width: fit-content; margin-inline: auto;">Submit notice</button>
+    </form>
+</body>
+</html>

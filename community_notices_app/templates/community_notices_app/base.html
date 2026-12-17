@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Notices App</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+</head>
+<body>
+<main class="container">
+
+
+   <div class="container"  style="text-align: center;"><h1>Community Notices</h1></div>
+   {% if user.is_staff and pending_count > 0 %}
+  <div style="text-align: center; margin-bottom: 1rem;">
+  <a href="/admin/community_notices_app/notice/?is_approved__exact=0" role="button" class="contrast" style="padding: 0.35rem 0.75rem; font-size: 0.85rem;">
+    {{ pending_count }} notice(s) waiting for approval
+  </a>
+  </div>
+   {% endif %}
+
+
+{% if user.is_authenticated%}
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+
+    <div style="display: flex; align-items: center; gap: 1rem;">
+    <h2>Hello {{user.first_name}} !</h2>
+    <form method="post" action="/logout/">
+    {% csrf_token %}
+    <button type="submit" style="width: auto;">Log out</button>
+    </form>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 1rem;">
+    <form method="post" action="/create_notice/">
+      {% csrf_token %}
+      <button>Create notice</button>
+    </form>
+    <a href="/my_notices" role="button">My notices</a>
+    </div>
+
+</div>
+
+    {%else%}
+     <div style="display: flex; justify-content: center; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+        <a href="/login/">Log in</a><span>OR</span><a href="/register/">Create account</a>
+     </div>
+   
+   {% endif %}
+
+   <form method="GET" action="" style="text-align: center;">
+    <input type="search" placeholder="Search notices" value="{{ request.GET.user_search }}" name="user_search">
+    <input type="submit" style="width: auto;" value="Search">
+   </form>
+
+
+  {% for notice in notices %}
+  {%if notice.is_approved%}
+    <article>
+        <h2>{{ notice.title }}</h2>
+        <p>{{ notice.description }}</p>
+        <p>{{ notice.category }}</p>
+        <p>{{ notice.location }}</p>
+        <p>{{ notice.author }}</p>
+        <p>{{ notice.date }}</p>
+        <p>{{ notice.price }}</p>
+      {% if notice.is_active %}<p>Notice is active</p>
+      {% else %} <p>Notice is inactive</p>
+  {% endif %}
+
+  {% if notice.images %}
+    <img src="{{ notice.images.url }}" alt="{{ notice.title }}" style="max-width: 300px; height: auto;">
+  {% endif %}
+    </article>
+    {% endif %}
+
+  {% empty %}
+  {% if request.GET.user_search %}
+    <p>No notices found matching "{{ request.GET.user_search }}".</p>
+  {% else %}
+    <p>No notices posted yet.</p>
+  {% endif %}
+  {% endfor %}
+</main>
+</body>
+</html>
